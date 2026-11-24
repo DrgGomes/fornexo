@@ -10,7 +10,7 @@ const RULES: { prefix: string; role: "ADMIN" | "SUPPLIER" | "RESELLER" }[] = [
 ];
 
 /** Paginas publicas do fornecedor servidas na raiz do dominio proprio dele. */
-const SHOWCASE_PATHS = /^\/(?:cadastro|catalogo|p\/[^/]+)?$/;
+const SHOWCASE_PATHS = /^\/(?:cadastro|catalogo|lp|p\/[^/]+)?$/;
 /** Paginas da plataforma que nao fazem sentido no dominio do fornecedor. */
 const PLATFORM_ONLY = /^\/(?:admin|setup|aguardando|bloqueado)(?:\/|$)/;
 

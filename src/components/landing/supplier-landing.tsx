@@ -277,7 +277,20 @@ export function SupplierLanding({
         </Section>
       )}
 
-      {/* CADASTRO */}
+      <SignupSection supplier={s} config={c} />
+
+      {/* CTA fixo no celular */}
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 p-3 backdrop-blur sm:hidden">
+        <a href="#cadastro" className={buttonClass("primary", "lg", "w-full")}>
+          {cta}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+export function SignupSection({ supplier: s, config: c }: { supplier: SupplierRow; config: LandingConfig }) {
+  return (
       <section id="cadastro" className="scroll-mt-16 bg-zinc-950 text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.05fr] lg:items-start">
           <div className="lg:sticky lg:top-24">
@@ -303,13 +316,5 @@ export function SupplierLanding({
           </div>
         </div>
       </section>
-
-      {/* CTA fixo no celular */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <a href="#cadastro" className={buttonClass("primary", "lg", "w-full")}>
-          {cta}
-        </a>
-      </div>
-    </div>
   );
 }

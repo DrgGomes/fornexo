@@ -6,6 +6,7 @@ import { brl } from "./format";
 const short = (max: number) => z.string().trim().max(max).default("");
 
 export const landingSchema = z.object({
+  mode: z.enum(["builder", "html"]).default("builder"),
   headline: short(140),
   subheadline: short(400),
   ctaText: short(40),
@@ -57,6 +58,7 @@ type SupplierLike = {
 /** Textos prontos para o fornecedor ja comecar com uma pagina bonita. */
 export function defaultLanding(s: SupplierLike): LandingConfig {
   return {
+    mode: "builder",
     headline: `Revenda os produtos da ${s.name} sem ter estoque`,
     subheadline:
       s.description ||

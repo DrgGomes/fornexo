@@ -34,7 +34,7 @@ export default async function ShowcaseLayout({ children, params }: { children: R
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.publicEmail) ? c.publicEmail : "";
   return (
     <div className="min-h-dvh bg-white pb-20 sm:pb-0" style={{ ["--brand" as string]: color, ["--brand-fg" as string]: contrastText(color) }}>
-      <header className="sticky top-0 z-30 border-b border-zinc-100 bg-white/85 backdrop-blur-xl">
+      <header data-fx-chrome className="sticky top-0 z-30 border-b border-zinc-100 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href={base || "/"} className="flex min-w-0 items-center gap-2.5">
             {s.logoUrl ? (
@@ -60,7 +60,7 @@ export default async function ShowcaseLayout({ children, params }: { children: R
         </div>
       </header>
       {children}
-      <footer className="border-t border-zinc-100 bg-white">
+      <footer data-fx-chrome className="border-t border-zinc-100 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-zinc-500 sm:flex-row sm:px-6">
           <p>
             {s.name}

@@ -497,6 +497,15 @@ export const notifications = pgTable(
 export type ImportAttribute = { name: string; value: string };
 export type ImportVariation = { name: string; values: string[] };
 
+/** HTML proprio da landing page do fornecedor (servido isolado em sandbox). */
+export const supplierPages = pgTable("supplier_pages", {
+  supplierId: text("supplier_id")
+    .primaryKey()
+    .references(() => suppliers.id, { onDelete: "cascade" }),
+  html: text("html").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Anuncios capturados pela extensao (Mercado Livre, Shopee, TikTok, Temu) aguardando revisao. */
 export const importedProducts = pgTable(
   "imported_products",

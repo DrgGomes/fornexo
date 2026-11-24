@@ -17,6 +17,15 @@ const showcaseHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
 ];
 
+const customPageHeaders = [
+  ...baseHeaders,
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Content-Security-Policy",
+    value: "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation; frame-ancestors 'self'; object-src 'none'",
+  },
+];
+
 const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,
@@ -30,6 +39,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/((?!v/).*)", headers: securityHeaders },
       { source: "/v/:path*", headers: showcaseHeaders },
+      // HTML proprio do fornecedor: origem isolada (sandbox), sempre, mesmo aberto direto
+      { source: "/v/:slug/lp", headers: customPageHeaders },
+      { source: "/lp", headers: customPageHeaders },
     ];
   },
 };
