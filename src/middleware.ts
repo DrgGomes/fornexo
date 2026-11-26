@@ -26,6 +26,12 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0].toLowerCase();
 
+  // Endereco antigo (*.vercel.app de producao) leva ao dominio oficial
+  const canonical = process.env.CANONICAL_HOST;
+  if (canonical && process.env.VERCEL_ENV === "production" && host === "fornexo.vercel.app" && host !== canonical) {
+    return NextResponse.redirect(new URL(pathname + search, `https://${canonical}`), 308);
+  }
+
   // Dominio proprio de fornecedor
   if (!isAppHost(host)) {
     const hit = await supplierByDomain(host);
