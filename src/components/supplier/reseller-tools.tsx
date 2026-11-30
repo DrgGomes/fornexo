@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, CircleCheck, Minus, Plus, UserPlus } from "lucide-react";
+import { Ban, CircleCheck, KeyRound, Minus, Plus, RefreshCw, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { adjustBalance, createResellerManually, saveResellerNotes, setResellerStatus } from "@/actions/supplier-resellers";
+import { adjustBalance, createResellerManually, resetResellerPassword, saveResellerNotes, setResellerStatus } from "@/actions/supplier-resellers";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
@@ -154,6 +155,89 @@ export function CreateResellerButton() {
             <Input value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           </Field>
         </div>
+      </Modal>
+    </>
+  );
+}
+
+function randomPassword() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const a = new Uint32Array(8);
+  crypto.getRandomValues(a);
+  return Array.from(a, (n) => chars[n % chars.length]).join("");
+}
+
+export function ResetResellerPassword({ id, name, email, phone }: { id: string; name: string; email: string | null; phone: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
+  const [done, setDone] = useState<string | null>(null);
+  const { exec, pending } = useAction();
+  const loginUrl = typeof window !== "undefined" ? `${location.origin}/entrar` : "/entrar";
+  const msg = done ? `Olá ${name.split(" ")[0]}! Sua senha foi redefinida.\nAcesse: ${loginUrl}\nE-mail: ${email ?? ""}\nNova senha: ${done}\nDepois de entrar, você pode trocar em Configurações.` : "";
+  const digits = (phone ?? "").replace(/\D/g, "");
+  const wa = digits ? `https://wa.me/${digits.length <= 11 ? "55" + digits : digits}?text=${encodeURIComponent(msg)}` : null;
+  return (
+    <>
+      <Button
+        variant="secondary"
+        className="w-full"
+        onClick={() => {
+          setPw(randomPassword());
+          setDone(null);
+          setOpen(true);
+        }}
+      >
+        <KeyRound /> Redefinir senha
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={done ? "Senha redefinida" : "Redefinir senha"}
+        description={done ? "Envie os dados de acesso para o revendedor." : `Defina uma nova senha para ${name}. A senha antiga para de funcionar e ele sai de todos os aparelhos.`}
+        footer={
+          done ? (
+            <div className="flex w-full gap-2">
+              {wa && (
+                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-emerald-600 text-sm font-medium text-white">
+                  Enviar no WhatsApp
+                </a>
+              )}
+              <Button variant="secondary" className="flex-1" onClick={() => setOpen(false)}>
+                Fechar
+              </Button>
+            </div>
+          ) : (
+            <Button className="w-full" loading={pending} disabled={pw.trim().length < 6} onClick={() => exec(() => resetResellerPassword(id, pw), { onSuccess: () => setDone(pw.trim()) })}>
+              Salvar nova senha
+            </Button>
+          )
+        }
+      >
+        {done ? (
+          <div className="grid gap-2 rounded-xl bg-zinc-50 p-4 text-sm ring-1 ring-zinc-100">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-500">E-mail</span>
+              <span className="truncate font-medium">{email}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-500">Nova senha</span>
+              <span className="flex items-center gap-1 font-mono font-semibold">
+                {done}
+                <CopyButton text={done} compact className="size-7" />
+              </span>
+            </div>
+            <CopyButton text={msg} label="Copiar mensagem com os dados" className="mt-2 w-full" />
+          </div>
+        ) : (
+          <Field label="Nova senha" hint="Mínimo de 6 caracteres. Sugerimos uma senha aleatória.">
+            <div className="flex gap-2">
+              <Input value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" className="font-mono" />
+              <Button variant="secondary" onClick={() => setPw(randomPassword())} aria-label="Gerar outra">
+                <RefreshCw />
+              </Button>
+            </div>
+          </Field>
+        )}
       </Modal>
     </>
   );

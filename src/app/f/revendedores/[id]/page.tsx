@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, count, desc, eq, ne, sum } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { BalanceAdjuster, ResellerNotes, ResellerStatusButtons } from "@/components/supplier/reseller-tools";
+import { BalanceAdjuster, ResellerNotes, ResellerStatusButtons, ResetResellerPassword } from "@/components/supplier/reseller-tools";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -133,6 +133,12 @@ export default async function ResellerDetail({ params }: { params: Promise<{ id:
                   </a>
                 )}
               </div>
+            </CardBody>
+          </Card>
+          <Card>
+            <CardHeader title="Acesso" description={r.user?.email ?? "Sem login cadastrado"} />
+            <CardBody>
+              <ResetResellerPassword id={r.id} name={r.name} email={r.user?.email ?? null} phone={r.phone} />
             </CardBody>
           </Card>
           <Card>

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, feeProfiles, resellers, users } from "@/db";
 import { fail, run } from "@/lib/action";
@@ -8,6 +8,7 @@ import { hashPassword, requireSupplier } from "@/lib/auth";
 import { DEFAULT_FEE_PROFILES } from "@/lib/constants";
 import { brl } from "@/lib/format";
 import { notify } from "@/lib/notify";
+import { clearAttempts } from "@/lib/rate-limit";
 import { applyWallet, payPendingOrders } from "@/lib/wallet";
 
 async function owned(id: string, supplierId: string) {
@@ -78,4 +79,24 @@ export async function createResellerManually(input: z.infer<typeof createSchema>
       return { id: r.id };
     });
   }, "Revendedor cadastrado");
+}
+
+/** Fornecedor define uma nova senha para um revendedor dele (ex: esqueceu a senha). */
+export async function resetResellerPassword(id: string, password: string) {
+  return run(async () => {
+    const { supplier } = await requireSupplier();
+    const r = await owned(id, supplier.id);
+    const pw = String(password ?? "").trim();
+    if (pw.length < 6) fail("A senha precisa de ao menos 6 caracteres.");
+    if (pw.length > 72) fail("Senha muito longa.");
+    const [u] = await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(pw), sessionVersion: sql`${users.sessionVersion} + 1` })
+      .where(and(eq(users.resellerId, r.id), eq(users.role, "RESELLER")))
+      .returning({ email: users.email });
+    if (!u) fail("Este revendedor não tem login cadastrado.");
+    // libera o login caso ele tenha errado a senha varias vezes
+    await clearAttempts(`login:${u.email}`);
+    await notify({ supplierId: supplier.id, resellerId: r.id, toSupplier: false, title: "Sua senha foi alterada", body: `${supplier.name} definiu uma nova senha para o seu acesso.`, href: "/r" });
+  }, "Nova senha definida. Envie para o revendedor.");
 }
