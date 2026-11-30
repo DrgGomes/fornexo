@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SmartImg } from "@/components/ui/smart-img";
 import { useRef, useState } from "react";
-import { ChevronDown, Download, FileArchive, MessageCircle, Package, Share2, ShoppingBag } from "lucide-react";
+import { ChevronDown, Download, FolderOpen, FileArchive, MessageCircle, Package, Share2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { OrderProductOption } from "@/actions/reseller";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,7 @@ export type WorkspaceProduct = {
   description: string;
   images: string[];
   videoUrl: string | null;
+  photosUrl: string | null;
   price: number;
   suggestedPrice: number | null;
   weightGrams: number | null;
@@ -172,8 +173,18 @@ export function ProductWorkspace({
               ))}
             </div>
           )}
+          {p.photosUrl && (
+            <a
+              href={p.photosUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-800"
+            >
+              <FolderOpen className="size-4" /> Baixar todas as fotos {/drive\.google\./.test(p.photosUrl) ? "(Google Drive)" : "(pasta)"}
+            </a>
+          )}
           {p.images.length > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               <Button variant="secondary" loading={busy === "share"} onClick={() => run("share", () => shareOrDownloadImages(p.images, base))}>
                 <Share2 /> Salvar todas
               </Button>

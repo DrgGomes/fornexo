@@ -35,6 +35,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           description: p.description,
           images: p.images,
           videoUrl: p.videoUrl,
+          photosUrl: p.photosUrl,
           price: p.price,
           suggestedPrice: p.suggestedPrice,
           costPrice: p.costPrice,

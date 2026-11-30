@@ -7,6 +7,7 @@ import { requireSupplier } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { baseUrl } from "@/lib/url";
 import { DomainSettings } from "@/components/supplier/domain-settings";
+import { GatewayForm } from "@/components/supplier/gateway-form";
 import { suppliers } from "@/db";
 import { forgetDomain } from "@/lib/domain-lookup";
 import { checkDomain, domainsConfigured } from "@/lib/vercel-domains";
@@ -74,7 +75,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {tab === "regras" && (
           <RulesForm initial={{ handlingFee: s.handlingFee, autoApproveResellers: s.autoApproveResellers, requireLabel: s.requireLabel, shippingDeadline: s.shippingDeadline ?? "" }} />
         )}
-        {tab === "pagamento" && <PaymentForm initial={{ pixKey: s.pixKey ?? "", pixHolder: s.pixHolder ?? "", pixCity: s.pixCity ?? "" }} />}
+        {tab === "pagamento" && (
+          <>
+            <GatewayForm provider={s.payProvider ?? null} label={s.payAccountLabel} />
+            <PaymentForm initial={{ pixKey: s.pixKey ?? "", pixHolder: s.pixHolder ?? "", pixCity: s.pixCity ?? "" }} />
+          </>
+        )}
         {tab === "dominio" && (
           <DomainSettings
             enabled={s.customDomainEnabled}

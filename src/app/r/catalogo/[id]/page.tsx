@@ -43,6 +43,7 @@ export default async function ResellerProductPage({ params }: { params: Promise<
             description: p.description,
             images: p.images,
             videoUrl: p.videoUrl,
+            photosUrl: p.photosUrl,
             price: p.price,
             suggestedPrice: p.suggestedPrice,
             weightGrams: p.weightGrams,

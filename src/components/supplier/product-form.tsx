@@ -1,18 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SmartImg } from "@/components/ui/smart-img";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ImagePlus, Plus, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, FolderOpen, ImagePlus, Loader2, Plus, Sparkles, Trash2, Upload, Wand2, X } from "lucide-react";
 import { toast } from "sonner";
-import { saveProduct, type ProductPayload } from "@/actions/products";
+import { saveProduct, uploadProductImage, type ProductPayload } from "@/actions/products";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select, Textarea, fieldBase } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/components/ui/use-action";
-import { parseImageList } from "@/lib/images";
+import { isDriveFolder, parseImageList } from "@/lib/images";
 import { brl, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +31,7 @@ const blank: ProductFormInitial = {
   description: "",
   images: [],
   videoUrl: "",
+  photosUrl: "",
   price: 0,
   suggestedPrice: null,
   costPrice: null,
@@ -138,9 +139,50 @@ export function ProductForm({
     return ((p.price - p.costPrice) / p.price) * 100;
   }, [p.price, p.costPrice]);
 
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  async function uploadFiles(list: FileList | File[] | null) {
+    const imgs = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+    if (!imgs.length) return;
+    const room = 30 - p.images.length;
+    if (room <= 0) return toast.error("Limite de 30 fotos por produto");
+    const batch = imgs.slice(0, room);
+    const added: string[] = [];
+    setUploading({ done: 0, total: batch.length });
+    for (const f of batch) {
+      if (f.size > 4 * 1024 * 1024) {
+        toast.error(`${f.name} tem mais de 4 MB`);
+      } else {
+        const fd = new FormData();
+        fd.set("file", f);
+        const r = await uploadProductImage(fd);
+        if (r.ok && r.data) added.push(r.data.url);
+        else toast.error(r.ok ? "Falha ao enviar" : r.error);
+      }
+      setUploading((u) => (u ? { ...u, done: u.done + 1 } : u));
+    }
+    setUploading(null);
+    if (fileRef.current) fileRef.current.value = "";
+    if (added.length) {
+      setP((cur) => ({ ...cur, images: [...cur.images, ...added.filter((u) => !cur.images.includes(u))].slice(0, 30) }));
+      toast.success(`${added.length} foto(s) enviada(s)`);
+    }
+  }
+
   function addImages() {
+    const parts = imgText.split(/[\s,;]+/).filter(Boolean);
+    const folder = parts.find(isDriveFolder);
+    if (folder) {
+      set("photosUrl", folder);
+      toast.success("Link de pasta colocado em \"Pasta com todas as fotos\". Para mostrar as fotos, cole o link de cada arquivo.");
+    }
     const list = parseImageList(imgText);
-    if (!list.length) return toast.error("Cole links começando com http:// ou https://");
+    if (!list.length) {
+      if (folder) return setImgText("");
+      return toast.error("Cole links começando com http:// ou https://");
+    }
     set("images", [...p.images, ...list.filter((u) => !p.images.includes(u))].slice(0, 30));
     setImgText("");
   }
@@ -259,13 +301,49 @@ export function ProductForm({
           </Card>
 
           <Card>
-            <CardHeader title="Fotos" description="Cole links das imagens. A primeira é a capa. Links do Google Drive e Dropbox são convertidos automaticamente." />
+            <CardHeader title="Fotos" description="Envie do computador ou celular, ou cole links (site, Google Drive, Dropbox). A primeira é a capa." />
             <CardBody>
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => uploadFiles(e.target.files)} />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  uploadFiles(e.dataTransfer.files);
+                }}
+                disabled={!!uploading}
+                className={cn(
+                  "mb-3 flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-5 text-center transition",
+                  dragging ? "border-brand bg-brand/5" : "border-zinc-300 bg-zinc-50 hover:border-zinc-400",
+                )}
+              >
+                {uploading ? (
+                  <>
+                    <Loader2 className="size-5 animate-spin text-zinc-500" />
+                    <span className="text-sm font-medium">
+                      Enviando {uploading.done + 1 > uploading.total ? uploading.total : uploading.done + 1} de {uploading.total}...
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="size-5 text-zinc-500" />
+                    <span className="text-sm font-medium">Enviar fotos do computador ou celular</span>
+                    <span className="text-xs text-zinc-500">Toque para escolher ou arraste aqui. JPG, PNG ou WEBP até 4 MB cada.</span>
+                  </>
+                )}
+              </button>
+              <p className="mb-1.5 text-[13px] font-medium text-zinc-700">Ou cole links das fotos (um por linha)</p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Textarea
                   value={imgText}
                   onChange={(e) => setImgText(e.target.value)}
-                  placeholder={"https://site.com/foto1.jpg\nhttps://site.com/foto2.jpg"}
+                  placeholder={"https://site.com/foto1.jpg\nhttps://drive.google.com/file/d/.../view?usp=sharing"}
                   className="min-h-20 font-mono text-xs sm:text-xs"
                 />
                 <Button variant="dark" onClick={addImages} className="sm:h-auto">
@@ -301,6 +379,17 @@ export function ProductForm({
                   ))}
                 </div>
               )}
+              <p className="mt-2 text-xs text-zinc-500">No Google Drive, deixe o arquivo como &quot;Qualquer pessoa com o link&quot; para a foto aparecer.</p>
+              <Field
+                label="Pasta com todas as fotos (opcional)"
+                className="mt-4"
+                hint="Link de pasta do Google Drive, Dropbox ou outro. O botão Baixar todas do revendedor abre esta pasta."
+              >
+                <div className="relative">
+                  <FolderOpen className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
+                  <Input value={p.photosUrl ?? ""} onChange={(e) => set("photosUrl", e.target.value)} placeholder="https://drive.google.com/drive/folders/..." className="pl-9" />
+                </div>
+              </Field>
               <Field label="Link de vídeo (opcional)" className="mt-4">
                 <Input value={p.videoUrl ?? ""} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://" />
               </Field>

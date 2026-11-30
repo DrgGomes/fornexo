@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db, resellers } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { eq } from "drizzle-orm";
+import { driveFile, driveImageUrl } from "@/lib/images";
 import { safeFetch } from "@/lib/safe-fetch";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,9 @@ export async function GET(req: Request) {
   if (!found.rows.length) return new Response("Imagem não pertence ao catálogo", { status: 403 });
   let res: Response;
   try {
-    res = await safeFetch(u);
+    // Google Drive: pede a foto grande direto do Google
+    const drive = driveFile(u);
+    res = await safeFetch(drive ? driveImageUrl(drive, 2400) : u);
   } catch {
     return new Response("Endereço de imagem não permitido", { status: 400 });
   }

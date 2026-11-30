@@ -93,6 +93,9 @@ export const suppliers = pgTable("suppliers", {
   customDomain: text("custom_domain").unique(),
   customDomainStatus: text("custom_domain_status").$type<"PENDING" | "ACTIVE">(),
   customDomainApex: boolean("custom_domain_apex").notNull().default(false),
+  payProvider: text("pay_provider").$type<"MERCADOPAGO" | "TWORPAY">(),
+  payCredentials: text("pay_credentials"),
+  payAccountLabel: text("pay_account_label"),
   importTokenHash: text("import_token_hash"),
   importTokenCreatedAt: timestamp("import_token_created_at", { withTimezone: true }),
   createdAt: createdAt(),
@@ -114,6 +117,10 @@ export const resellers = pgTable(
     state: text("state"),
     marketplaces: text("marketplaces").array().notNull().default([]),
     status: resellerStatusEnum("status").notNull().default("PENDING"),
+    zipCode: text("zip_code"),
+    address: text("address"),
+    addressNumber: text("address_number"),
+    neighborhood: text("neighborhood"),
     balance: integer("balance").notNull().default(0),
     notes: text("notes"),
     taxPct: doublePrecision("tax_pct").notNull().default(6),
@@ -208,6 +215,7 @@ export const products = pgTable(
     description: text("description").notNull().default(""),
     images: text("images").array().notNull().default([]),
     videoUrl: text("video_url"),
+    photosUrl: text("photos_url"),
     price: integer("price").notNull(),
     suggestedPrice: integer("suggested_price"),
     costPrice: integer("cost_price"),
@@ -496,6 +504,32 @@ export const notifications = pgTable(
 
 export type ImportAttribute = { name: string; value: string };
 export type ImportVariation = { name: string; values: string[] };
+
+/** Cobrancas PIX geradas no gateway do fornecedor (confirmacao automatica). */
+export const pixCharges = pgTable(
+  "pix_charges",
+  {
+    id: id(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => suppliers.id, { onDelete: "cascade" }),
+    resellerId: text("reseller_id")
+      .notNull()
+      .references(() => resellers.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    provider: text("provider").notNull(),
+    providerRef: text("provider_ref"),
+    pixCode: text("pix_code"),
+    status: text("status").$type<"PENDING" | "PAID" | "EXPIRED" | "FAILED">().notNull().default("PENDING"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+    depositId: text("deposit_id").references(() => deposits.id, { onDelete: "set null" }),
+    paidOrders: integer("paid_orders").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("pix_charges_ref_idx").on(t.provider, t.providerRef), index("pix_charges_reseller_idx").on(t.resellerId, t.createdAt)],
+);
 
 /** HTML proprio da landing page do fornecedor (servido isolado em sandbox). */
 export const supplierPages = pgTable("supplier_pages", {

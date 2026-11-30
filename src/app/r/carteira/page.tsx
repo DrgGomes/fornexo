@@ -1,10 +1,13 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { settleCharge } from "@/lib/payments/confirm";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import { AddFunds } from "@/components/reseller/add-funds";
+import { AutoPix } from "@/components/reseller/auto-pix";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/misc";
-import { db, deposits, transactions } from "@/db";
+import { db, deposits, pixCharges, transactions } from "@/db";
 import { requireReseller } from "@/lib/auth";
 import { TX_LABEL } from "@/lib/constants";
 import { brl, formatDateTime } from "@/lib/format";
@@ -15,6 +18,18 @@ export const metadata = { title: "Carteira" };
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ valor?: string }> }) {
   const { reseller, supplier } = await requireReseller();
   const sp = await searchParams;
+  // garantia: confere PIX automaticos recentes caso o aviso do banco nao tenha chegado
+  if (supplier.payProvider) {
+    const open = await db.query.pixCharges.findMany({
+      where: and(eq(pixCharges.resellerId, reseller.id), eq(pixCharges.status, "PENDING"), gt(pixCharges.createdAt, new Date(Date.now() - 86400000))),
+      columns: { id: true },
+      limit: 3,
+    });
+    if (open.length) {
+      const results = await Promise.all(open.map((c) => settleCharge(c.id).catch(() => null)));
+      if (results.some((r) => r?.status === "PAID")) redirect("/r/carteira");
+    }
+  }
   const [deps, txs] = await Promise.all([
     db.query.deposits.findMany({ where: eq(deposits.resellerId, reseller.id), orderBy: desc(deposits.createdAt), limit: 20 }),
     db.query.transactions.findMany({ where: eq(transactions.resellerId, reseller.id), orderBy: desc(transactions.createdAt), limit: 60 }),
@@ -40,7 +55,25 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
               </p>
             )}
           </div>
-          <AddFunds pix={pix} initialAmount={initial} />
+          {supplier.payProvider && supplier.payCredentials ? (
+            <AutoPix
+              provider={supplier.payProvider === "MERCADOPAGO" ? "Mercado Pago" : "2RPay"}
+              needsPayer={supplier.payProvider === "TWORPAY"}
+              initialAmount={initial}
+              payer={{
+                document: reseller.document ?? "",
+                phone: reseller.phone ?? "",
+                zipCode: reseller.zipCode ?? "",
+                address: reseller.address ?? "",
+                addressNumber: reseller.addressNumber ?? "",
+                neighborhood: reseller.neighborhood ?? "",
+                city: reseller.city ?? "",
+                state: reseller.state ?? "",
+              }}
+            />
+          ) : (
+            <AddFunds pix={pix} initialAmount={initial} />
+          )}
         </div>
       </div>
 

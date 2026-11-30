@@ -6,7 +6,9 @@ import { z } from "zod";
 import { categories, db, orderItems, products, variants } from "@/db";
 import { fail, run } from "@/lib/action";
 import { requireSupplier } from "@/lib/auth";
-import { normalizeImageUrl } from "@/lib/images";
+import { normalizeFolderUrl, normalizeImageUrl } from "@/lib/images";
+import { saveUpload } from "@/lib/storage";
+import { files } from "@/db";
 
 const cents = z.number().int().min(0).max(100_000_000);
 const optCents = cents.nullable().optional();
@@ -36,6 +38,7 @@ const productSchema = z.object({
   description: z.string().max(20000),
   images: z.array(z.string()).max(30),
   videoUrl: optStr,
+  photosUrl: optStr,
   price: cents.refine((v) => v > 0, "Informe o preço para o revendedor"),
   suggestedPrice: optCents,
   costPrice: optCents,
@@ -90,6 +93,7 @@ export async function saveProduct(payload: ProductPayload) {
         description: d.description,
         images,
         videoUrl: d.videoUrl && /^https?:\/\//i.test(d.videoUrl.trim()) ? d.videoUrl.trim() : null,
+        photosUrl: normalizeFolderUrl(d.photosUrl),
         price: d.price,
         suggestedPrice: d.suggestedPrice || null,
         costPrice: d.costPrice ?? null,
@@ -243,4 +247,17 @@ export async function deleteCategory(id: string) {
     const { supplier } = await requireSupplier();
     await db.delete(categories).where(and(eq(categories.id, id), eq(categories.supplierId, supplier.id)));
   }, "Categoria removida");
+}
+
+/** Foto enviada do computador/celular: guarda e devolve o link publico para o produto. */
+export async function uploadProductImage(form: FormData) {
+  return run(async () => {
+    const { supplier } = await requireSupplier();
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) fail("Selecione uma foto.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) fail(`${file.name}: envie JPG, PNG ou WEBP.`);
+    const id = await saveUpload(file, { supplierId: supplier.id, folder: "products" });
+    const [row] = await db.select({ url: files.url }).from(files).where(eq(files.id, id));
+    return { url: row?.url ?? `/api/files/${id}` };
+  });
 }

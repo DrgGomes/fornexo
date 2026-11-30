@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { optimizedImage } from "@/lib/img";
+import { imageFallbacks, optimizedImage } from "@/lib/img";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,10 +25,11 @@ export function SmartImg({
   className?: string;
   eager?: boolean;
 }) {
-  const [fallback, setFallback] = useState(false);
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return <span className={cn("block bg-zinc-100", className)} aria-hidden />;
-  const url = fallback ? src : optimizedImage(src, size * 2, { height: height ? height * 2 : undefined, fit });
+  const [step, setStep] = useState(0);
+  if (!src) return <span className={cn("block bg-zinc-100", className)} aria-hidden />;
+  const candidates = [optimizedImage(src, size * 2, { height: height ? height * 2 : undefined, fit }), ...imageFallbacks(src, size * 2)].filter((u, i, a) => u && a.indexOf(u) === i);
+  if (step >= candidates.length) return <span className={cn("block bg-zinc-100", className)} aria-hidden />;
+  const url = candidates[step];
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -38,7 +39,7 @@ export function SmartImg({
       fetchPriority={eager ? "high" : "auto"}
       decoding="async"
       className={className}
-      onError={() => (fallback ? setFailed(true) : setFallback(true))}
+      onError={() => setStep((n) => n + 1)}
     />
   );
 }
