@@ -130,3 +130,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .tour-point-left { animation: tour-point-left 0.9s ease-in-out infinite; }
 .tour-point-right { animation: tour-point-right 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tour-point-left, .tour-point-right { animation: none; } }
+
+/* ---------- Pagina inicial ---------- */
+.fx-btn { transition: transform 0.15s ease; }
+.fx-btn:hover { transform: translateY(-2px); }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.fx-rise { animation: fx-rise 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fx-btn:hover { transform: none; } .fx-rise { animation: none; } }
