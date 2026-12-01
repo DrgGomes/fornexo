@@ -144,7 +144,7 @@ export function AppShell({
           <div className="lg:hidden">{Logo}</div>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-1">
-            {tour && <TourButton role={tour.role} />}
+            {tour && <TourButton role={tour.role} seen={tour.seen} />}
             <Link
               href={notificationsHref}
               className="relative rounded-xl p-2.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"

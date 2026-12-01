@@ -26,7 +26,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
       limit: 3,
     });
     if (open.length) {
-      const results = await Promise.all(open.map((c) => settleCharge(c.id).catch(() => null)));
+      const results = await Promise.all(open.map((c) => settleCharge(c.id, { force: true }).catch(() => null)));
       if (results.some((r) => r?.status === "PAID")) redirect("/r/carteira");
     }
   }
