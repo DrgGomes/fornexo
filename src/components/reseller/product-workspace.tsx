@@ -130,7 +130,7 @@ export function ProductWorkspace({
     <div className="pb-24 lg:pb-0">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* Galeria */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div data-tour="rp-gallery" className="lg:sticky lg:top-24 lg:self-start">
           <div className="relative overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-200/70">
             <div
               ref={scroller}
@@ -230,7 +230,7 @@ export function ProductWorkspace({
                 </div>
               ) : null}
             </div>
-            <div className="mt-4 hidden gap-2 lg:flex">
+            <div data-tour="rp-order" className="mt-4 hidden gap-2 lg:flex">
               <Button size="lg" onClick={() => setOrderOpen(true)} disabled={totalStock <= 0} className="flex-1">
                 <ShoppingBag /> Fazer pedido
               </Button>
@@ -243,7 +243,7 @@ export function ProductWorkspace({
 
           {p.hasVariants && <VariantSummary p={p} />}
 
-          <Card>
+          <Card data-tour="rp-copy">
             <CardHeader title="Material para anunciar" description="Toque em copiar e cole no marketplace" />
             <CardBody className="flex flex-col gap-2.5">
               <CopyBlock label="Título" text={p.name} hint={`${p.name.length} caracteres`} />
@@ -255,7 +255,7 @@ export function ProductWorkspace({
             </CardBody>
           </Card>
 
-          <Card>
+          <Card data-tour="rp-calc">
             <CardHeader title="Por quanto vender" description="Preço mínimo para atingir sua margem em cada plataforma" />
             <CardBody>
               <PriceCalculator productCost={p.price} handlingFee={handlingFee} profiles={profiles} costs={costs} suggestedPrice={p.suggestedPrice} compact />
@@ -266,7 +266,7 @@ export function ProductWorkspace({
 
       {/* Barra fixa mobile */}
       <div className="pb-safe fixed inset-x-0 bottom-16 z-30 border-t border-zinc-200 bg-white/95 px-3 py-2.5 backdrop-blur lg:hidden">
-        <div className="flex gap-2">
+        <div data-tour="rp-order" className="flex gap-2">
           <FavoriteButton productId={p.id} initial={favorite} />
           <Link href={`/r/mensagens?produto=${p.id}`} className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-zinc-200" aria-label="Falar com fornecedor">
             <MessageCircle className="size-5 text-zinc-600" />
@@ -299,7 +299,7 @@ function VariantSummary({ p }: { p: WorkspaceProduct }) {
     return { name, values: [...map.entries()] };
   });
   return (
-    <Card>
+    <Card data-tour="rp-variants">
       <CardHeader title="Variações" description={`${p.variants.length} variações · ${total} un em estoque${min !== max ? ` · ${brl(min)} a ${brl(max)}` : ""}`} />
       <CardBody className="flex flex-col gap-3.5 pt-0">
         {groups.map((g) => (

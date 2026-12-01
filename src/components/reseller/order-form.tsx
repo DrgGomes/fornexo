@@ -101,7 +101,7 @@ export function OrderForm({
   return (
     <div className="flex flex-col gap-5">
       {/* Itens */}
-      <section>
+      <section data-tour="of-products">
         <p className="mb-2 text-[13px] font-semibold text-zinc-700">Produtos</p>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-400" />
@@ -204,9 +204,11 @@ export function OrderForm({
 
       {/* Venda */}
       <section className="grid gap-4">
+        <div data-tour="of-label">
         <Field label={`Etiqueta de envio${requireLabel ? "" : " (opcional)"}`} hint="Baixe a etiqueta no painel do marketplace e anexe aqui">
           <LabelPicker files={labels} onChange={setLabels} />
         </Field>
+        </div>
         <Field label="Observação para o fornecedor">
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="Opcional" />
         </Field>
@@ -240,7 +242,7 @@ export function OrderForm({
             </span>
           </div>
         )}
-        <Button size="lg" className="mt-4 w-full" loading={sending} onClick={submit} disabled={!lines.length}>
+        <Button data-tour="of-submit" size="lg" className="mt-4 w-full" loading={sending} onClick={submit} disabled={!lines.length}>
           Enviar pedido
         </Button>
       </section>

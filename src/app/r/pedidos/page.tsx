@@ -70,7 +70,7 @@ export default async function ResellerOrders({ searchParams }: { searchParams: P
       />
       <TabLinks items={TABS.map((t) => ({ href: `/r/pedidos?tab=${t.id}`, label: t.label, count: t.id === "aguardando" ? awaiting.n : undefined, active: tab === t.id }))} />
       <SearchInput placeholder="Nº do pedido, pedido do marketplace ou cliente" className="mb-4" />
-      <Card className="overflow-hidden">
+      <Card data-tour="list" className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState icon={<ReceiptText />} title="Nenhum pedido aqui" action={<ButtonLink href="/r/pedidos/novo">Fazer pedido</ButtonLink>} />
         ) : (

@@ -52,14 +52,14 @@ export default async function ResellerHome() {
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-tour="stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard accent label="Saldo disponível" value={brl(reseller.balance)} hint="Toque para adicionar" href="/r/carteira" icon={<Wallet />} />
         <StatCard label="Em andamento" value={inProgress[0].n} hint="Sendo preparados" href="/r/pedidos?tab=abertos" />
         <StatCard label="Pedidos no mês" value={monthAgg[0].n} />
         <StatCard label="Compras no mês" value={brl(Number(monthAgg[0].total ?? 0))} />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div data-tour="quick" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { href: "/r/catalogo", label: "Ver catálogo", icon: Store },
           { href: "/r/pedidos/novo", label: "Fazer pedido", icon: Package },

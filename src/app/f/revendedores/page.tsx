@@ -52,7 +52,7 @@ export default async function ResellersPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title="Revendedores" description="Quem vende seus produtos nos marketplaces" actions={<CreateResellerButton />} />
 
-      <Card className="mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+      <Card data-tour="signup-link" className="mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Link da sua página de cadastro</p>
           <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">{link}</p>
@@ -82,7 +82,7 @@ export default async function ResellersPage({ searchParams }: { searchParams: Pr
       />
       <SearchInput placeholder="Buscar por nome, loja, e-mail ou telefone" className="mb-4" />
 
-      <Card className="overflow-hidden">
+      <Card data-tour="list" className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState icon={<Users />} title="Nenhum revendedor aqui" description="Compartilhe o link de cadastro para receber revendedores." />
         ) : (

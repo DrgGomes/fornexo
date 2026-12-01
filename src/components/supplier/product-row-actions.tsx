@@ -11,6 +11,7 @@ export function ProductRowActions({ id, status, featured, slug }: { id: string; 
   const router = useRouter();
   const { exec } = useAction();
   return (
+    <span data-tour="row-menu" className="contents">
     <Dropdown
       items={[
         { label: "Editar", icon: <Pencil />, onClick: () => router.push(`/f/produtos/${id}`) },
@@ -38,5 +39,6 @@ export function ProductRowActions({ id, status, featured, slug }: { id: string; 
         },
       ]}
     />
+    </span>
   );
 }

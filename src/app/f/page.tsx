@@ -93,7 +93,7 @@ export default async function SupplierHome() {
       />
 
       {pendingSteps > 0 && (
-        <Card className="mb-5 overflow-hidden">
+        <Card data-tour="checklist" className="mb-5 overflow-hidden">
           <div className="grid gap-0 lg:grid-cols-[1fr_1.2fr]">
             <div className="bg-zinc-900 p-5 text-white sm:p-6">
               <p className="text-[13px] font-medium text-zinc-400">Primeiros passos</p>
@@ -117,7 +117,7 @@ export default async function SupplierHome() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-tour="stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard accent label="Faturamento hoje" value={brl(Number(todayAgg[0].total ?? 0))} hint={`${todayAgg[0].n} pedidos`} icon={<TrendingUp />} />
         <StatCard label="Faturamento no mês" value={brl(monthTotal)} hint={`${monthOrders} pedidos`} icon={<ReceiptText />} href="/f/financeiro" />
         <StatCard label="Lucro estimado (mês)" value={brl(profit)} hint="Vendas menos custo dos produtos" icon={<Wallet />} />
@@ -146,7 +146,7 @@ export default async function SupplierHome() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card data-tour="pending">
           <CardHeader title="Pendências" />
           <CardBody className="flex flex-col gap-2">
             {[

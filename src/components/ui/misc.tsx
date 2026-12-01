@@ -28,7 +28,7 @@ export function PageHeader({
         <h1 className="text-[22px] font-semibold tracking-tight text-zinc-900 sm:text-2xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div data-tour="page-actions" className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function Avatar({ name, src, size = 36, className }: { name: string; src?
 
 export function TabLinks({ items }: { items: { href: string; label: string; count?: number; active: boolean }[] }) {
   return (
-    <div className="no-scrollbar -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <div data-tour="tabs" className="no-scrollbar -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       {items.map((t) => (
         <Link
           key={t.href}

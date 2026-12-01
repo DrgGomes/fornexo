@@ -69,6 +69,7 @@ export default async function SupplierLayout({ children }: { children: React.Rea
         notificationsHref="/f/notificacoes"
         unread={c.unread}
         banner={banner}
+        tour={{ role: "SUPPLIER", seen: user.toursSeen ?? [] }}
         externalLink={{ href: `/v/${supplier.slug}`, label: "Ver minha vitrine" }}
       >
         {children}

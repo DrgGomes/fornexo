@@ -42,7 +42,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         ]}
       />
       <SearchInput placeholder="Buscar produto, variação ou SKU" className="mb-4" />
-      <Card className="overflow-hidden">
+      <Card data-tour="list" className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState icon={<Boxes />} title="Nada por aqui" description={sp.baixo ? "Nenhum item com estoque baixo." : "Cadastre produtos para controlar o estoque."} />
         ) : (

@@ -41,7 +41,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Carteira" description="Saldo pré-pago para seus pedidos serem confirmados na hora" />
-      <div className="relative overflow-hidden rounded-3xl bg-zinc-900 p-6 text-white sm:p-8">
+      <div data-tour="wallet" className="relative overflow-hidden rounded-3xl bg-zinc-900 p-6 text-white sm:p-8">
         <div className="absolute -top-20 -right-16 size-64 rounded-full bg-brand/40 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>

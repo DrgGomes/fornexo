@@ -68,6 +68,7 @@ export default async function ResellerLayout({ children }: { children: React.Rea
         notificationsHref="/r/notificacoes"
         unread={c.unread}
         banner={banner}
+        tour={{ role: "RESELLER", seen: user.toursSeen ?? [] }}
       >
         {children}
       </AppShell>

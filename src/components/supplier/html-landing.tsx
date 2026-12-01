@@ -17,7 +17,7 @@ export function LandingModeSwitch({ mode, hasHtml }: { mode: "builder" | "html";
     { id: "html" as const, icon: Code2, title: "Meu HTML", text: hasHtml ? "A landing que você criou, com o cadastro logo abaixo" : "Envie o arquivo ou cole o código da sua landing" },
   ];
   return (
-    <div className="mb-5 grid gap-3 sm:grid-cols-2">
+    <div data-tour="landing-mode" className="mb-5 grid gap-3 sm:grid-cols-2">
       {opts.map((o) => {
         const active = mode === o.id;
         const disabled = o.id === "html" && !hasHtml;

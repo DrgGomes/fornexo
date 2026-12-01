@@ -26,7 +26,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           <EmptyState icon={<Store />} title="Nenhum produto encontrado" description="Tente outra busca ou categoria." />
         </Card>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div data-tour="list" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {data.items.map((p) => (
             <ProductCard key={p.id} p={p} href={`/r/catalogo/${p.id}`} />
           ))}

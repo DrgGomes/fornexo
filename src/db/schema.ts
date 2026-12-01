@@ -150,6 +150,7 @@ export const users = pgTable(
       .references(() => resellers.id, { onDelete: "cascade" }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     sessionVersion: integer("session_version").notNull().default(1),
+    toursSeen: jsonb("tours_seen").$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
   },
   (t) => [index("users_supplier_idx").on(t.supplierId)],

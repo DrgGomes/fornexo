@@ -257,7 +257,7 @@ export function ProductForm({
     <div className="pb-24">
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="flex min-w-0 flex-col gap-5">
-          <Card>
+          <Card data-tour="pf-basic">
             <CardHeader title="Informações básicas" />
             <CardBody className="grid gap-4">
               <Field label="Nome do produto" aside={`${p.name.length} caracteres`}>
@@ -300,7 +300,7 @@ export function ProductForm({
             </CardBody>
           </Card>
 
-          <Card>
+          <Card data-tour="pf-photos">
             <CardHeader title="Fotos" description="Envie do computador ou celular, ou cole links (site, Google Drive, Dropbox). A primeira é a capa." />
             <CardBody>
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => uploadFiles(e.target.files)} />
@@ -396,7 +396,7 @@ export function ProductForm({
             </CardBody>
           </Card>
 
-          <Card>
+          <Card data-tour="pf-texts">
             <CardHeader title="Títulos e descrição" description="O revendedor copia com um toque. Capriche nas palavras-chave." />
             <CardBody className="grid gap-4">
               <Field
@@ -432,7 +432,7 @@ export function ProductForm({
             </CardBody>
           </Card>
 
-          <Card>
+          <Card data-tour="pf-variants">
             <CardHeader
               title="Variações e estoque"
               description={p.hasVariants ? `${rows.filter((r) => r.options.length).length} variações · ${totalStock} unidades` : `${totalStock} unidades`}
@@ -610,7 +610,7 @@ export function ProductForm({
         </div>
 
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-          <Card>
+          <Card data-tour="pf-prices">
             <CardHeader title="Preços" />
             <CardBody className="grid gap-4">
               <Field label="Preço para o revendedor" hint="Valor que o revendedor paga por unidade">
@@ -632,7 +632,7 @@ export function ProductForm({
               )}
             </CardBody>
           </Card>
-          <Card>
+          <Card data-tour="pf-publish">
             <CardHeader title="Publicação" />
             <CardBody className="grid gap-4">
               <Field label="Status">
@@ -648,7 +648,7 @@ export function ProductForm({
         </div>
       </div>
 
-      <div className="pb-safe fixed inset-x-0 bottom-16 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur lg:bottom-0 lg:left-[264px]">
+      <div data-tour="save-bar" className="pb-safe fixed inset-x-0 bottom-16 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur lg:bottom-0 lg:left-[264px]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 lg:px-8">
           <p className="hidden text-sm text-zinc-500 sm:block">{isNew ? "Novo produto" : "Alterações não salvas são perdidas ao sair"}</p>
           <div className="flex w-full gap-2 sm:w-auto">

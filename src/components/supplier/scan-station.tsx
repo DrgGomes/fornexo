@@ -94,7 +94,7 @@ export function ScanStation() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-zinc-200/70 sm:p-5">
+        <div data-tour="scan-status" className="rounded-2xl bg-white p-4 ring-1 ring-zinc-200/70 sm:p-5">
           <p className="mb-2.5 text-[13px] font-medium text-zinc-500">Ao bipar, mudar o pedido para:</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             {SCAN_STATUSES.map((s) => (
@@ -144,6 +144,7 @@ export function ScanStation() {
             e.preventDefault();
             process(code);
           }}
+          data-tour="scan-input"
           className="rounded-2xl bg-zinc-900 p-4 sm:p-6"
         >
           <label className="mb-3 flex items-center gap-2 text-sm font-medium text-zinc-300">

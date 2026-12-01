@@ -5,6 +5,7 @@ import { SmartImg } from "@/components/ui/smart-img";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, Ellipsis, ExternalLink, LogOut, X } from "lucide-react";
+import { TourButton, TourRunner } from "@/components/tour/tour-runner";
 import { logoutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/misc";
@@ -24,6 +25,7 @@ export function AppShell({
   unread,
   banner,
   externalLink,
+  tour,
   children,
 }: {
   brandName: string;
@@ -36,6 +38,7 @@ export function AppShell({
   unread: number;
   banner?: React.ReactNode;
   externalLink?: { href: string; label: string };
+  tour?: { role: "SUPPLIER" | "RESELLER"; seen: string[] };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -75,6 +78,7 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={`nav:${item.href}`}
                   onClick={onNavigate}
                   className={cn(
                     "group flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition",
@@ -140,9 +144,11 @@ export function AppShell({
           <div className="lg:hidden">{Logo}</div>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-1">
+            {tour && <TourButton role={tour.role} />}
             <Link
               href={notificationsHref}
               className="relative rounded-xl p-2.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
+              data-tour="bell"
               aria-label="Notificações"
             >
               <Bell className="size-5" />
@@ -158,6 +164,7 @@ export function AppShell({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-5 pb-28 sm:pt-6 lg:px-8 lg:pb-12">{children}</main>
+      {tour && <TourRunner role={tour.role} seen={tour.seen} />}
 
       {/* Bottom nav mobile */}
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/70 bg-white/95 backdrop-blur-xl lg:hidden">
@@ -166,7 +173,7 @@ export function AppShell({
             const Icon = ICONS[item.icon];
             const active = isActive(item);
             return (
-              <Link key={item.href} href={item.href} className="relative flex h-16 flex-col items-center justify-center gap-1">
+              <Link key={item.href} href={item.href} data-tour={`nav:${item.href}`} className="relative flex h-16 flex-col items-center justify-center gap-1">
                 <span className={cn("relative rounded-full px-4 py-1 transition", active && "bg-zinc-900")}>
                   <Icon className={cn("size-5", active ? "text-white" : "text-zinc-500")} />
                   {!!item.badge && (
@@ -179,7 +186,7 @@ export function AppShell({
               </Link>
             );
           })}
-          <button onClick={() => setMore(true)} className="flex h-16 flex-col items-center justify-center gap-1">
+          <button onClick={() => setMore(true)} data-tour="nav:more" className="flex h-16 flex-col items-center justify-center gap-1">
             <span className="rounded-full px-4 py-1">
               <Ellipsis className="size-5 text-zinc-500" />
             </span>

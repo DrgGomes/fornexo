@@ -85,7 +85,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <SearchInput placeholder="Nº do pedido, pedido do marketplace, cliente, revendedor" className="flex-1" />
         <OrderFilters resellers={resellerList} />
       </div>
-      <Card className="overflow-hidden">
+      <Card data-tour="list" className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState icon={<ReceiptText />} title="Nenhum pedido encontrado" description="Ajuste os filtros ou aguarde novos pedidos dos revendedores." />
         ) : (

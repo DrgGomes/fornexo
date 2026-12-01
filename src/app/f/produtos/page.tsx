@@ -120,7 +120,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         )}
       </div>
 
-      <Card className="overflow-hidden">
+      <Card data-tour="list" className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState
             icon={<Package />}
