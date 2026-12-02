@@ -50,7 +50,7 @@ export default async function ShowcaseLayout({ children, params }: { children: R
                 Catálogo
               </Link>
             )}
-            <Link href="/entrar?next=/r" className={buttonClass("ghost", "sm")}>
+            <Link href="/entrar?next=/r" className={buttonClass("ghost", "sm", "text-brand ring-1 ring-brand/40 hover:bg-brand/10")}>
               Entrar
             </Link>
             <Link href={`${base}/cadastro#cadastro`} className={buttonClass("primary", "sm")}>
