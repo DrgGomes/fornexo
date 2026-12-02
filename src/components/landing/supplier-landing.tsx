@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, MessageCircle, Quote } from "lucide-react";
 import { SignupResellerForm } from "@/components/auth/signup-reseller-form";
+import { FloatingSignup } from "@/components/landing/floating-signup";
 import { buttonClass } from "@/components/ui/button";
 import { SmartImg } from "@/components/ui/smart-img";
 import type { SupplierRow } from "@/lib/auth";
@@ -279,12 +280,8 @@ export function SupplierLanding({
 
       <SignupSection supplier={s} config={c} />
 
-      {/* CTA fixo no celular */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <a href="#cadastro" className={buttonClass("primary", "lg", "w-full")}>
-          {cta}
-        </a>
-      </div>
+      {/* botão flutuante que leva direto ao cadastro */}
+      <FloatingSignup />
     </div>
   );
 }

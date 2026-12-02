@@ -1,4 +1,5 @@
 import { CustomLandingFrame } from "@/components/landing/custom-landing";
+import { FloatingSignup } from "@/components/landing/floating-signup";
 import { SignupSection, SupplierLanding } from "@/components/landing/supplier-landing";
 import type { SupplierRow } from "@/lib/auth";
 import { hasCustomHtml } from "@/lib/custom-page";
@@ -17,6 +18,7 @@ export async function LandingPage({ supplier: s }: { supplier: SupplierRow }) {
         <style>{"[data-fx-chrome]{display:none!important}"}</style>
         <CustomLandingFrame src={`${base}/lp`} title={s.name} />
         <SignupSection supplier={s} config={config} />
+        <FloatingSignup />
       </>
     );
   }
